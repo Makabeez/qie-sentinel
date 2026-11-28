@@ -37,4 +37,18 @@ assert 'AutoLimitExceeded' in html
 assert 'HISTORICAL AGENT WORKFLOW' in html
 assert 'Read-only' in html
 
-print('Public site checks passed: live RPC only, verified contracts, 4 receipts (3 signed + 1 autonomous), no signing or admin endpoints.')
+# v3.8: public create-vault page — wallet-signed writes only, restricted targets, no key or signing material.
+create=site/'create'
+for filename in ('index.html','create.js','create.css'):
+    assert (create/filename).is_file(), f'create/{filename}'
+chtml=(create/'index.html').read_text(); cjs=(create/'create.js').read_text()
+assert 'href="create/"' in html, 'index must link to the create page'
+assert '0x12eF30687F3640473ff1473dB98532c8Ce3F0BC9' in cjs and 'function allowedTarget' in cjs
+assert 'if (!allowedTarget(to))' in cjs, 'send() must enforce the target allowlist'
+assert 'eth_sendTransaction' in cjs and "value: '0x0'" in cjs
+assert re.search(r'<script[^>]*\bsrc="create\.js"', chtml) and not re.search(r'<script(?![^>]*\bsrc=)[^>]*>', chtml), 'no inline scripts'
+assert 'Unaudited preview' in chtml
+for body in (chtml, cjs):
+    assert not re.search(r'OPENAI_API_KEY|PRIVATE_KEY|privateKey|mnemonic|api/agent|api/proposals|eth_sendRawTransaction|personal_sign|eth_sign\b|eth_signTypedData|innerHTML', body, re.I)
+
+print('Public site checks passed: live RPC only, verified contracts, 4 receipts (3 signed + 1 autonomous), no signing or admin endpoints; create page wallet-only with restricted targets.')

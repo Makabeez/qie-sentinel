@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your capped agent vault · QIE Sentinel</title>
+<meta name="description" content="Create your own capped QIE Sentinel V37 vault on QIE Mainnet: set an allowance, let an agent pay approved recipients, and keep the off switch.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="create.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<header class="wrap header"><a class="brand" href="../" aria-label="QIE Sentinel home"><span class="mark">◈</span><span>QIE<span class="accent">Sentinel</span></span></a><nav aria-label="Sections"><a href="../#proof">On-chain proof</a><a href="#create">Create</a><a href="#vaults">My vaults</a><a href="https://github.com/Makabeez/qie-sentinel" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav><button class="header-cta" id="connect" type="button">Connect wallet</button></header>
+
+<main class="wrap">
+<section class="hero create-hero">
+<span class="pill"><span class="pulse"></span>QIE MAINNET · V37 PREVIEW · UNAUDITED · HARD-CAPPED</span>
+<h1>Give your agent a <span>debit card</span>, not your seed phrase.</h1>
+<p class="lede">Create your own vault in one transaction. You set the allowance. The agent can pay only the addresses you approve, only up to your limit, only within today's budget. You can pause and withdraw at any time.</p>
+<div class="stats" id="stats">
+<article><span>VAULTS CREATED</span><strong id="stat-vaults">…</strong><em>read live from the factory</em></article>
+<article><span>PER-PAYMENT CAP</span><strong>1 <small>QUSDC</small></strong><em>hard-coded in the factory</em></article>
+<article><span>DAILY CAP</span><strong>5 <small>QUSDC</small></strong><em>hard-coded in the factory</em></article>
+<article><span>FACTORY</span><strong class="mono-sm"><a class="verified-link" href="https://mainnet.qie.digital/address/0x12eF30687F3640473ff1473dB98532c8Ce3F0BC9?tab=contract" target="_blank" rel="noopener noreferrer">source-verified ↗</a></strong><em>0x12eF…0BC9</em></article>
+</div>
+</section>
+
+<section class="section steps" id="create">
+<p class="eyebrow">THREE STEPS · YOUR WALLET SIGNS EVERY TRANSACTION</p>
+<h2>Create a capped vault</h2>
+<div class="wallet-line"><span id="wallet-status" class="muted">Wallet not connected. Any EIP-1193 wallet on QIE Mainnet (chain 1990) works; you need a little QIE for gas.</span></div>
+
+<div class="step-card" id="step1">
+<div class="step-head"><b>1</b><div><h3>Create the vault</h3><p>You become the owner. The agent address can only submit payments inside your rules; it can never change them.</p></div></div>
+<label for="executor">Agent address (executor)</label>
+<select id="executor-mode"><option value="demo">QIE Sentinel public demo agent (0xD061…D95A)</option><option value="own">My own agent address</option></select>
+<input id="executor" class="mono" autocomplete="off" spellcheck="false" value="0xD0612b00030AC351EAb6A7800E4b7679e3f7D95A" readonly>
+<div class="row">
+<div><label for="maxtx">Max per payment (QUSDC, ≤ 1)</label><input id="maxtx" inputmode="decimal" value="0.5"></div>
+<div><label for="daily">Daily budget (QUSDC, ≤ 5)</label><input id="daily" inputmode="decimal" value="1"></div>
+</div>
+<button class="btn primary" id="btn-create" type="button" disabled>Create my vault</button>
+</div>
+
+<div class="step-card" id="step2">
+<div class="step-head"><b>2</b><div><h3>Set the rules</h3><p>Approve who the agent may pay, and how much it may pay alone. Anything above the auto-pay limit still needs your exact signature.</p></div></div>
+<label for="vault-select">Vault</label>
+<select id="vault-select"><option value="">Connect a wallet to load your vaults</option></select>
+<label for="recipient">Approved recipient</label>
+<input id="recipient" class="mono" autocomplete="off" spellcheck="false" placeholder="0x… (e.g. your second wallet)">
+<button class="btn secondary" id="btn-recipient" type="button" disabled>Approve recipient</button>
+<label for="autolimit">Agent auto-pay limit per payment (QUSDC, ≤ your max per payment)</label>
+<input id="autolimit" inputmode="decimal" value="0.05">
+<button class="btn secondary" id="btn-autolimit" type="button" disabled>Set auto-pay limit</button>
+</div>
+
+<div class="step-card" id="step3">
+<div class="step-head"><b>3</b><div><h3>Fund it (optional)</h3><p>Send a small amount of QUSDC. With the demo agent selected, it may make one small test payment to your approved recipient, inside your limits.</p></div></div>
+<label for="fund">Amount (QUSDC)</label>
+<input id="fund" inputmode="decimal" value="0.05">
+<p class="muted small" id="qusdc-balance">Your QUSDC balance: connect a wallet</p>
+<button class="btn secondary" id="btn-fund" type="button" disabled>Send QUSDC to vault</button>
+</div>
+
+<pre class="terminal" id="log" aria-live="polite">Ready. Nothing is sent until you confirm in your wallet.</pre>
+</section>
+
+<section class="section" id="vaults">
+<p class="eyebrow">LIVE FROM QIE MAINNET</p>
+<h2>My vaults</h2>
+<p class="section-intro">Every value below is read from the chain. Pause stops the agent instantly. Withdraw requires a pause first, then returns the full balance to you.</p>
+<div id="vault-list" class="vault-list"><p class="muted">Connect a wallet to list the vaults you created.</p></div>
+</section>
+
+<section class="disclaimer">
+<strong>Unaudited preview.</strong>
+<p>V37 has 160+ Foundry tests including fuzz, invariant and published red-team proofs of concept, but no external audit. The factory refuses any vault above 1 QUSDC per payment or 5 QUSDC per day. This page holds no keys and never signs for you: your wallet shows every transaction before it is sent. Only the factory, QUSDC and vaults you own are ever used as transaction targets.</p>
+</section>
+</main>
+<footer class="wrap footer"><a class="brand" href="../"><span class="mark">◈</span><span>QIE<span class="accent">Sentinel</span></span></a><span>Open source · <a class="verified-link" href="https://github.com/Makabeez/qie-sentinel" target="_blank" rel="noopener noreferrer">github.com/Makabeez/qie-sentinel</a></span></footer>
+<script src="create.js" type="module"></script>
+</body>
+</html>
