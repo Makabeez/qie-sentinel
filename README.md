@@ -10,7 +10,7 @@
 [![Foundry CI](https://github.com/Makabeez/qie-sentinel/actions/workflows/foundry.yml/badge.svg)](https://github.com/Makabeez/qie-sentinel/actions/workflows/foundry.yml)
 [![Agent CI](https://github.com/Makabeez/qie-sentinel/actions/workflows/agent-ci.yml/badge.svg)](https://github.com/Makabeez/qie-sentinel/actions/workflows/agent-ci.yml)
 
-**[Live security lab](https://qie-sentinel-peach.vercel.app/#demo)** · **[Watch 2:59 demo](https://youtu.be/GedB5dSSj8g)** · **[On-chain receipts](https://qie-sentinel-peach.vercel.app/#proof)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Security disclosures](docs/SECURITY.md)**
+**[Live security lab](https://qie-sentinel-peach.vercel.app/#demo)** · **[Watch the 1:52 V37 demo](https://youtu.be/fXQMkjxJTO8)** · **[On-chain receipts](https://qie-sentinel-peach.vercel.app/#proof)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Security disclosures](docs/SECURITY.md)**
 
 </div>
 
@@ -109,7 +109,7 @@ Local payment task → deterministic interpreter → live policy preflight
 
 A read-only public demonstration of policy checks **is not the full agent UI**. The agent and its audit history run locally at `127.0.0.1:8765`; this private service must never be exposed to the public internet. The nonce-2 mainnet transaction above documents a completed local proposal→approval→execution workflow. The optional OpenAI risk adviser only provides explanations with explicit consent and cannot change policy or sign.
 
-Read the [architecture and trust boundaries](docs/ARCHITECTURE.md), [security disclosures](docs/SECURITY.md), or [recorded demonstration](https://youtu.be/GedB5dSSj8g).
+Read the [architecture and trust boundaries](docs/ARCHITECTURE.md), [security disclosures](docs/SECURITY.md), or [recorded demonstration](https://youtu.be/fXQMkjxJTO8).
 
 ## Repository guide
 
