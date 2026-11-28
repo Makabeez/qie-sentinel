@@ -9,6 +9,16 @@ globalThis.document = { getElementById: el, createElement: () => el('tmp' + Math
 globalThis.Option = class { constructor(t, v) { this.text = t; this.value = v; } };
 globalThis.window = globalThis;
 globalThis.__SENTINEL_TEST_RPC = RPCURL;
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, opts) => {
+  if (String(url).startsWith('https://sdk-live.qie.digital/')) {
+    const name = decodeURIComponent(String(url).split('/').pop());
+    const known = { 'demo.qie': '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC' };
+    const ok = name in known;
+    return { ok, json: async () => ok ? { status: 'SUCCESS', data: { owner: known[name], domainName: name, domainType: 'free' } } : { status: 'FAIL' } };
+  }
+  return realFetch(url, opts);
+};
 const ACCOUNT = '0x70997970c51812dc3a010c7d01b50e0d17dc79c8'; // anvil #1 (unlocked)
 let id = 0;
 const raw = async (method, params) => { const r = await fetch(RPCURL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }) }).then((x) => x.json()); if (r.error) { const e = new Error(r.error.message); e.data = r.error.data; throw e; } return r.result; };
@@ -33,8 +43,10 @@ assert(page.state.vaults.length === 1, 'vault created and listed via getDeployed
 assert(/Your vault: 0x[0-9a-f]{40}/.test(logs()), 'VaultCreated event parsed');
 const vault = page.state.vaults[0];
 el('vault-select').value = vault;
-el('recipient').value = '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC';
-await click('btn-recipient');
+el('recipient').value = 'nobody.qie'; await click('btn-recipient');
+assert(/not a registered QIE ID/.test(logs()), 'unregistered .qie name refused before any transaction');
+el('recipient').value = 'demo.qie'; await click('btn-recipient');
+assert(/QIE ID demo\.qie → 0x3C44/.test(logs()), 'QIE ID demo.qie resolved to its owner address');
 el('autolimit').value = '0.6'; await click('btn-autolimit');
 assert(/Maximum is 0.5 QUSDC/.test(logs()), 'auto limit above max-per-payment refused client-side');
 el('autolimit').value = '0.05'; await click('btn-autolimit');

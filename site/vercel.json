@@ -20,7 +20,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rpc1mainnet.qie.digital https://mainnet.qie.digital https://evm-rpc.qie.digital; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rpc1mainnet.qie.digital https://mainnet.qie.digital https://evm-rpc.qie.digital https://sdk-live.qie.digital; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         }
       ]
     }

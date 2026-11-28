@@ -50,6 +50,7 @@ assert re.search(r'<script[^>]*\bsrc="create\.js"', chtml) and not re.search(r'<
 assert 'Unaudited preview' in chtml
 assert 'No token approvals' in chtml and '0x095ea7b3' not in cjs and 'approve(' not in cjs, 'create page must never request ERC-20 approvals'
 assert 'https://evm-rpc.qie.digital' in csp, 'official QIE RPC fallback must be allowed by CSP'
+assert 'https://sdk-live.qie.digital' in csp and 'sdk-live.qie.digital/api/v1/domains/public/lookup/' in cjs, 'QIE ID name lookup must be wired and allowed'
 for body in (chtml, cjs):
     assert not re.search(r'OPENAI_API_KEY|PRIVATE_KEY|privateKey|mnemonic|api/agent|api/proposals|eth_sendRawTransaction|personal_sign|eth_sign\b|eth_signTypedData|innerHTML', body, re.I)
 

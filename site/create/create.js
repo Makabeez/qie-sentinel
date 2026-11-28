@@ -42,6 +42,29 @@ const ERRORS = {
 const $ = (id) => document.getElementById(id);
 const state = { account: null, vaults: [] };
 const ADDR = /^0x[0-9a-fA-F]{40}$/;
+// QIE ID: free, keyless, read-only name lookup published by the QIE team (Hackathon 3.0 builder checklist).
+const QIE_ID_LOOKUP = 'https://sdk-live.qie.digital/api/v1/domains/public/lookup/';
+const QIE_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.qie$/;
+async function resolveQieName(input) {
+  const name = String(input).trim().toLowerCase();
+  if (!QIE_NAME.test(name)) throw new Error('Not a valid .qie name');
+  const res = await fetch(QIE_ID_LOOKUP + encodeURIComponent(name), { headers: { accept: 'application/json' } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.status !== 'SUCCESS') throw new Error(`${name} is not a registered QIE ID`);
+  const owner = body?.data?.owner;
+  if (!ADDR.test(owner || '') || String(body.data.domainName).toLowerCase() !== name) throw new Error('QIE ID lookup returned an unexpected answer');
+  return { name, address: owner, tier: body.data.domainType || 'unknown' };
+}
+async function recipientFromInput(raw) {
+  const v = String(raw).trim();
+  if (ADDR.test(v)) return { address: v, label: v };
+  if (v.toLowerCase().endsWith('.qie')) {
+    const r = await resolveQieName(v);
+    log(`QIE ID ${r.name} → ${r.address} (${r.tier} tier). The vault stores this address; your wallet will show it.`);
+    return { address: r.address, label: `${r.name} (${short(r.address)})` };
+  }
+  throw new Error('Recipient must be a 0x… address or a .qie name');
+}
 
 // ---------- ABI helpers ----------
 const word = (hex) => hex.replace(/^0x/, '').toLowerCase().padStart(64, '0');
@@ -273,11 +296,17 @@ $('btn-create').addEventListener('click', () => run(async () => {
   if (ev) log(`Your vault: ${decAddr(ev.topics[2])} — now approve a recipient in step 2.`);
 }));
 $('btn-recipient').addEventListener('click', () => run(async () => {
-  const v = selectedVault(); const r = $('recipient').value.trim();
-  if (!ADDR.test(r)) throw new Error('Recipient must be a 0x… address');
-  if (r.toLowerCase() === v.toLowerCase()) throw new Error('Recipient cannot be the vault itself');
-  await send(v, SEL.setRecipient + encAddr(r) + encBool(true), 'Approve recipient');
+  const v = selectedVault();
+  const r = await recipientFromInput($('recipient').value);
+  if (r.address.toLowerCase() === v.toLowerCase()) throw new Error('Recipient cannot be the vault itself');
+  await send(v, SEL.setRecipient + encAddr(r.address) + encBool(true), `Approve ${r.label}`);
 }));
+$('recipient').addEventListener('change', async () => {
+  const v = $('recipient').value.trim();
+  if (!v.toLowerCase().endsWith('.qie')) return;
+  try { const r = await resolveQieName(v); $('recipient-hint').textContent = `${r.name} → ${r.address} (QIE ID, ${r.tier})`; }
+  catch (err) { $('recipient-hint').textContent = err.message; }
+});
 $('btn-autolimit').addEventListener('click', () => run(async () => {
   const v = selectedVault(); const info = await readVault(v);
   const lim = parseQusdc($('autolimit').value, info.maxTx);
@@ -292,4 +321,4 @@ if (eth()?.on) {
   eth().on('chainChanged', () => window.location.reload());
 }
 loadStats();
-export { parseQusdc, fmt, decAddrArray, encAddr, encUint, allowedTarget, state, refresh, readVault, send, connect };
+export { resolveQieName, recipientFromInput, parseQusdc, fmt, decAddrArray, encAddr, encUint, allowedTarget, state, refresh, readVault, send, connect };

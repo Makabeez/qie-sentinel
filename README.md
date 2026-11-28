@@ -23,6 +23,7 @@ AI agents are starting to pay for things. Today you either hand them your whole 
 | In 60 seconds | |
 |---|---|
 | See the first agent payment with no owner signature | [0xe29947ac… on QIE explorer](https://mainnet.qie.digital/tx/0xe29947ac7b4a3c237e46aa20eda1dc51c5b8e6aec559957950a2f6458ef25d4e) |
+| Create your own capped vault (approve recipients by `.qie` name) | [qie-sentinel-peach.vercel.app/create](https://qie-sentinel-peach.vercel.app/create/) |
 | Try the read-only security lab | [qie-sentinel-peach.vercel.app](https://qie-sentinel-peach.vercel.app/#demo) |
 | Reproduce every claim locally (no keys, no RPC writes) | `bash scripts/verify-all.sh` |
 | Read the attacks we ran on ourselves | [`test/TaskforcePoC.t.sol`](test/TaskforcePoC.t.sol) · fixes in [`test/TaskforceFixes.t.sol`](test/TaskforceFixes.t.sol) |
@@ -130,7 +131,7 @@ Read the [architecture and trust boundaries](docs/ARCHITECTURE.md), [security di
 
 - Solidity **0.8.24**, OpenZeppelin **5.0.2**, Forge Std **1.9.7**, `evm_version="paris"`.
 - Foundry unit, fuzz, invariant and adversarial tests; Python unit tests; GitHub Actions workflows for both. [CI status](https://github.com/Makabeez/qie-sentinel/actions).
-- No external independent security audit. QIE components used: QUSDC. QIE Wallet, QIE ID, QIEDEX and oracles are not integrated yet.
+- No external independent security audit. QIE components used: **QUSDC** (all payments), **QIE ID** (approve recipients by `.qie` name via the official keyless lookup API on the create page), and any EIP-1193 wallet such as **QIE Wallet** on chain 1990. QIEDEX and oracles are not integrated.
 
 ```bash
 bash scripts/verify-all.sh        # everything below in one command

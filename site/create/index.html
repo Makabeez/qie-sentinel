@@ -46,8 +46,9 @@
 <div class="step-head"><b>2</b><div><h3>Set the rules</h3><p>Approve who the agent may pay, and how much it may pay alone. Anything above the auto-pay limit still needs your exact signature.</p></div></div>
 <label for="vault-select">Vault</label>
 <select id="vault-select"><option value="">Connect a wallet to load your vaults</option></select>
-<label for="recipient">Approved recipient</label>
-<input id="recipient" class="mono" autocomplete="off" spellcheck="false" placeholder="0x… (e.g. your second wallet)">
+<label for="recipient">Approved recipient: a 0x… address or a <b>QIE ID</b> name</label>
+<input id="recipient" class="mono" autocomplete="off" spellcheck="false" placeholder="yourname.qie or 0x…">
+<p class="muted small" id="recipient-hint">QIE ID names resolve through the official QIE ID lookup; the vault stores the resolved address.</p>
 <button class="btn secondary" id="btn-recipient" type="button" disabled>Approve recipient</button>
 <label for="autolimit">Agent auto-pay limit per payment (QUSDC, ≤ your max per payment)</label>
 <input id="autolimit" inputmode="decimal" value="0.05">
