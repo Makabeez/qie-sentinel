@@ -2,7 +2,10 @@
 // No keys, no backend. Reads go to the public QIE RPC; writes are eth_sendTransaction requests the
 // user's own wallet must confirm. Transaction targets are restricted to the factory, QUSDC and
 // vaults the connected account created through the factory.
-const RPC = globalThis.__SENTINEL_TEST_RPC || 'https://rpc1mainnet.qie.digital';
+// Official QIE endpoints, tried in order; a JSON-RPC error (e.g. a revert) is returned, not retried.
+const RPCS = globalThis.__SENTINEL_TEST_RPC ? [globalThis.__SENTINEL_TEST_RPC]
+  : ['https://rpc1mainnet.qie.digital', 'https://evm-rpc.qie.digital', 'https://mainnet.qie.digital/api/eth-rpc'];
+const RPC = RPCS[0];
 const EXPLORER = 'https://mainnet.qie.digital';
 const CHAIN_ID = 1990;
 const CHAIN_HEX = '0x7c6';
@@ -73,11 +76,20 @@ const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 // ---------- RPC ----------
 let rpcId = 0;
 async function rpc(method, params) {
-  const res = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcId, method, params }) });
-  const body = await res.json();
-  if (body.error) { const e = new Error(body.error.message || 'RPC error'); e.data = body.error.data; throw e; }
-  return body.result;
+  let lastErr;
+  for (const url of RPCS) {
+    let body;
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000);
+      const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
+        body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcId, method, params }) });
+      clearTimeout(t);
+      body = await res.json();
+    } catch (err) { lastErr = err; continue; } // endpoint down: try the next one
+    if (body.error) { const e = new Error(body.error.message || 'RPC error'); e.data = body.error.data; throw e; }
+    return body.result;
+  }
+  throw new Error(`All QIE RPC endpoints unreachable (${lastErr?.message || 'network'})`);
 }
 const call = (to, data) => rpc('eth_call', [{ to, data }, 'latest']);
 

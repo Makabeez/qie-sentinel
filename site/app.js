@@ -1,7 +1,7 @@
 'use strict';
 // Read-only chain RPC; never requests a wallet, signature or transaction.
 // RPC/CORS failures are shown as unavailable, never as 'blocked'.
-const RPCS = ['https://rpc1mainnet.qie.digital', 'https://mainnet.qie.digital/api/eth-rpc'];
+const RPCS = ['https://rpc1mainnet.qie.digital', 'https://evm-rpc.qie.digital', 'https://mainnet.qie.digital/api/eth-rpc'];
 const VAULT = '0xb752F05a55059C89a43a289d5d055F303B6DD96E';
 const GUARD = '0x532Ee81939386E23b8c58076e643D9FCe489F15C';
 const APPROVED = '0xce99cF8EdfD199dB02b830445d89E746B8c1C7ff';

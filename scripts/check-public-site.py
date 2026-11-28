@@ -48,6 +48,8 @@ assert 'if (!allowedTarget(to))' in cjs, 'send() must enforce the target allowli
 assert 'eth_sendTransaction' in cjs and "value: '0x0'" in cjs
 assert re.search(r'<script[^>]*\bsrc="create\.js"', chtml) and not re.search(r'<script(?![^>]*\bsrc=)[^>]*>', chtml), 'no inline scripts'
 assert 'Unaudited preview' in chtml
+assert 'No token approvals' in chtml and '0x095ea7b3' not in cjs and 'approve(' not in cjs, 'create page must never request ERC-20 approvals'
+assert 'https://evm-rpc.qie.digital' in csp, 'official QIE RPC fallback must be allowed by CSP'
 for body in (chtml, cjs):
     assert not re.search(r'OPENAI_API_KEY|PRIVATE_KEY|privateKey|mnemonic|api/agent|api/proposals|eth_sendRawTransaction|personal_sign|eth_sign\b|eth_signTypedData|innerHTML', body, re.I)
 
