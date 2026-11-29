@@ -47,6 +47,7 @@ AI agents are starting to pay for things. Today you either hand them your whole 
 | Recipient allowlisted / auto-pay limit set | [setRecipient](https://mainnet.qie.digital/tx/0x0226a5edde0fa6d550edf6f6e4c6ec53c2c3a10124535ad8080313a56fce05d5) · [setAutoLimit](https://mainnet.qie.digital/tx/0x1807d361f372516d1af0e403e900e49b425c62203af0a963a5c0845f8d02d9c6) |
 | Vault funded, 0.14 QUSDC | [0x84762ce5…0ad688](https://mainnet.qie.digital/tx/0x84762ce5316621294e2ea4352b2e0d8edfd1dc369237a9782208324d460ad688) |
 | **Agent pays 0.10 QUSDC with no owner signature** | [**0xe29947ac…f25d4e**](https://mainnet.qie.digital/tx/0xe29947ac7b4a3c237e46aa20eda1dc51c5b8e6aec559957950a2f6458ef25d4e) |
+| **Public create page → agent pays zeus.qie 0.004 QUSDC** (separate test wallet, recipient approved by QIE ID name, no owner signature) | [**0x91c5cf04…6f5ac5**](https://mainnet.qie.digital/tx/0x91c5cf0406735a2c60b28b4ecf7c20c1d929515364dc3575c625fd14866f5ac5) |
 | Agent tries 0.30 QUSDC (> 0.25 limit) | Refused: `AutoLimitExceeded(300000, 250000)` (eth_call simulation, not a mined revert) |
 
 **Evidence limitation:** the recipient is our own allowlisted test wallet. This proves bounded autonomous execution on mainnet, not adoption. V37 is unaudited; the factory's hard caps limit what any vault can expose. Reproduce every contract claim locally with `bash scripts/verify-all.sh`.

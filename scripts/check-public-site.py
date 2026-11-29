@@ -34,6 +34,7 @@ assert 'independent customer adoption' in html
 # v3.7: first V37 autonomous (no owner signature) receipt must stay on the evidence wall.
 assert '0xe29947ac7b4a3c237e46aa20eda1dc51c5b8e6aec559957950a2f6458ef25d4e' in html
 assert 'AutoLimitExceeded' in html
+assert '0x91c5cf0406735a2c60b28b4ecf7c20c1d929515364dc3575c625fd14866f5ac5' in html  # 2nd autonomous payment via the public create page
 assert 'HISTORICAL AGENT WORKFLOW' in html
 assert 'Read-only' in html
 
@@ -54,4 +55,4 @@ assert 'https://sdk-live.qie.digital' in csp and 'sdk-live.qie.digital/api/v1/do
 for body in (chtml, cjs):
     assert not re.search(r'OPENAI_API_KEY|PRIVATE_KEY|privateKey|mnemonic|api/agent|api/proposals|eth_sendRawTransaction|personal_sign|eth_sign\b|eth_signTypedData|innerHTML', body, re.I)
 
-print('Public site checks passed: live RPC only, verified contracts, 4 receipts (3 signed + 1 autonomous), no signing or admin endpoints; create page wallet-only with restricted targets.')
+print('Public site checks passed: live RPC only, verified contracts, 5 receipts (3 signed + 2 autonomous), no signing or admin endpoints; create page wallet-only with restricted targets.')
