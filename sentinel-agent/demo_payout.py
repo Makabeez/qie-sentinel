@@ -49,14 +49,32 @@ def as_int(v):
     return int(v.split(' ')[0], 0)
 
 
+LOG_CHUNK = int(os.environ.get('SENTINEL_LOG_CHUNK', '1000'))  # QIE RPC: max 1000 blocks per eth_getLogs
+
+
+def get_logs(address, topic0, from_block, to_block):
+    """eth_getLogs paged in LOG_CHUNK-block windows (QIE RPC rejects wider ranges), fetched in parallel."""
+    from concurrent.futures import ThreadPoolExecutor
+    windows = [(a, min(a + LOG_CHUNK - 1, to_block)) for a in range(from_block, to_block + 1, LOG_CHUNK)]
+
+    def fetch(win):
+        params = json.dumps([{'address': address, 'topics': [topic0], 'fromBlock': hex(win[0]), 'toBlock': hex(win[1])}])
+        return json.loads(cast('rpc', 'eth_getLogs', params, '--raw', '--rpc-url', RPC) or '[]')
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        chunks = list(pool.map(fetch, windows))
+    logs = [log for chunk in chunks for log in chunk]
+    return sorted(logs, key=lambda l: (int(l['blockNumber'], 16), int(l['logIndex'], 16)))
+
+
 def approved_recipients(guard):
-    raw = cast('logs', '--from-block', FROM_BLOCK, '--to-block', 'latest', '--address', guard,
-               TOPIC_RECIPIENT, '--rpc-url', RPC, '--json')
+    latest = int(cast('block-number', '--rpc-url', RPC))
     seen = []
-    for log in json.loads(raw or '[]'):
+    for log in get_logs(guard, TOPIC_RECIPIENT, FROM_BLOCK, latest):
         r = '0x' + log['topics'][1][-40:]
         if r not in seen:
             seen.append(r)
+    # Event history only nominates candidates; current on-chain state decides.
     return [r for r in seen if call(guard, 'allowedRecipients(address)(bool)', r) == 'true']
 
 
